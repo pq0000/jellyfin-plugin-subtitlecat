@@ -1,2 +1,47 @@
-# jellyfin-plugin-subtitlecat
-Jellyfin subtitle provider plugin for SubtitleCat (subtitlecat.com)
+# Jellyfin Plugin: SubtitleCat
+
+## English
+
+Jellyfin subtitle plugin that searches and downloads subtitles from [subtitlecat.com](https://www.subtitlecat.com/).
+
+- Only searches/downloads SRT subtitles from subtitlecat.com
+- No machine translation, no multi-source fallback
+- Configuration: preferred language, max results, base URL override
+- Download verification: SRT format, size limit, timeout, UA, rate limiting
+- License: GPL-3.0-or-later
+
+Implementation status (AGT-22):
+- The checked-in first skeleton contains host-independent HTML/SRT parsing,
+  request policy, configuration defaults, and offline fixtures under `src/`
+  and `tests/`.
+- Run the local fixture harness with
+  `python3 -B tests/run_fixture_tests.py`.
+- Jellyfin host adapter wiring and NuGet package alignment remain pending the
+  official 12.x package evidence; no release DLL is claimed by this skeleton.
+
+Installation:
+- Manual DLL deployment to `<jellyfin data>/plugins/SubtitleCat/`
+- Or use manifest.json with GitHub Release URL
+
+## 中文
+
+Jellyfin 字幕插件，从 [subtitlecat.com](https://www.subtitlecat.com/) 搜索和下载字幕。
+
+- 仅从 subtitlecat.com 搜索/下载 SRT 字幕
+- 不机翻，不多源回落
+- 配置：首选语言、最大结果数、base URL 覆盖
+- 下载验证：SRT 格式、大小上限、超时、UA、限流退避
+- 许可证：GPL-3.0-or-later
+
+AGT-22 实现状态：
+- 当前提交包含与宿主无关的 HTML/SRT 解析、请求策略、配置默认值和离线
+  fixture，位置为 `src/` 与 `tests/`。
+- 本地定向 fixture 测试：`python3 -B tests/run_fixture_tests.py`。
+- Jellyfin 宿主适配与 NuGet 版本对齐仍待官方 12.x 包证据；本骨架不声称
+  已产出可发布 DLL。
+
+免责声明：字幕版权归上传者所有。本项目与 SubtitleCat、Jellyfin 无隶属关系。
+
+安装：
+- 手动 DLL 部署至 `<jellyfin data>/plugins/SubtitleCat/`
+- 或者使用 manifest.json 配合 GitHub Release URL

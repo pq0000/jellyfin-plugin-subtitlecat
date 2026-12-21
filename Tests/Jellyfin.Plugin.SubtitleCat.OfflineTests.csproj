@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="SubtitleCatOfflineTests.cs" />
+    <Compile Include="../Models/SubtitleCatModels.cs" Link="Models/SubtitleCatModels.cs" />
+    <Compile Include="../Models/SubtitleCatDownloadSelection.cs" Link="Models/SubtitleCatDownloadSelection.cs" />
+    <Compile Include="../Infrastructure/SubtitleCatUriPolicy.cs" Link="Infrastructure/SubtitleCatUriPolicy.cs" />
+    <Compile Include="../Infrastructure/SubtitleCatHttpClient.cs" Link="Infrastructure/SubtitleCatHttpClient.cs" />
+    <Compile Include="../Infrastructure/RequestRateLimiter.cs" Link="Infrastructure/RequestRateLimiter.cs" />
+    <Compile Include="../Parsing/SubtitleCatLanguage.cs" Link="Parsing/SubtitleCatLanguage.cs" />
+    <Compile Include="../Parsing/SubtitleCatParser.cs" Link="Parsing/SubtitleCatParser.cs" />
+    <Compile Include="../Parsing/SrtValidator.cs" Link="Parsing/SrtValidator.cs" />
+    <None Include="../Fixtures/*.html" LinkBase="Fixtures" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../Fixtures/*.srt" LinkBase="Fixtures" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

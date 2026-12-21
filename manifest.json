@@ -1,0 +1,16 @@
+{
+  "name": "Jellyfin.Plugin.SubtitleCat",
+  "version": "1.0.0",
+  "description": "SubtitleCat subtitle provider plugin for Jellyfin",
+  "guid": "c9b9e0f5-3a1d-4f5a-8b6e-2d7f8a9b0c1d",
+  "category": "Subtitles",
+  "targetAbi": "12.x",
+  "targetVersion": "12.4",
+  "sourceUrl": "https://github.com/pq0000/muse-jellyfin-plugin-subtitlecat",
+  "checksum": "",
+  "timestamp": "",
+  "changelog": "AGT-22 offline core skeleton: SubtitleCat HTML/SRT fixtures, parser policy, SRT validation, and targeted fixture harness.",
+  "assemblies": [
+    "Jellyfin.Plugin.SubtitleCat.dll"
+  ]
+}
