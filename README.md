@@ -12,10 +12,13 @@ Jellyfin subtitle plugin that searches and downloads subtitles from [subtitlecat
 
 Implementation status (AGT-22):
 - The checked-in first skeleton contains host-independent HTML/SRT parsing,
-  request policy, configuration defaults, and offline fixtures under `src/`
-  and `tests/`.
-- Run the local fixture harness with
-  `python3 -B tests/run_fixture_tests.py`.
+  request policy, configuration defaults, and offline fixtures. The plugin
+  project and source files are at the repository root; the C# offline test
+  project and its test source are under `Tests/`.
+- Run the offline tests with
+  `dotnet test Tests/Jellyfin.Plugin.SubtitleCat.OfflineTests.csproj`.
+- Failed assertions are reported as failed xUnit tests, so `dotnet test`
+  returns a non-zero exit code when any assertion or test fails.
 - Jellyfin host adapter wiring and NuGet package alignment remain pending the
   official 12.x package evidence; no release DLL is claimed by this skeleton.
 
@@ -35,8 +38,11 @@ Jellyfin 字幕插件，从 [subtitlecat.com](https://www.subtitlecat.com/) 搜�
 
 AGT-22 实现状态：
 - 当前提交包含与宿主无关的 HTML/SRT 解析、请求策略、配置默认值和离线
-  fixture，位置为 `src/` 与 `tests/`。
-- 本地定向 fixture 测试：`python3 -B tests/run_fixture_tests.py`。
+  fixture。插件项目和源码文件位于仓库根目录；C# 离线测试项目与测试源码
+  位于 `Tests/`。
+- 本地定向离线测试：
+  `dotnet test Tests/Jellyfin.Plugin.SubtitleCat.OfflineTests.csproj`。
+- 断言或测试失败会报告为失败测试，`dotnet test` 返回非零退出码。
 - Jellyfin 宿主适配与 NuGet 版本对齐仍待官方 12.x 包证据；本骨架不声称
   已产出可发布 DLL。
 

@@ -6,7 +6,7 @@
   "category": "Subtitles",
   "targetAbi": "12.x",
   "targetVersion": "12.4",
-  "sourceUrl": "https://github.com/pq0000/muse-jellyfin-plugin-subtitlecat",
+  "sourceUrl": "https://github.com/pq0000/jellyfin-plugin-subtitlecat",
   "checksum": "",
   "timestamp": "",
   "changelog": "AGT-22 offline core skeleton: SubtitleCat HTML/SRT fixtures, parser policy, SRT validation, and targeted fixture harness.",

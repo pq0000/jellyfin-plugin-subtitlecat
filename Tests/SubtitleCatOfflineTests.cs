@@ -3,15 +3,23 @@ using System.Text;
 using Jellyfin.Plugin.SubtitleCat.Infrastructure;
 using Jellyfin.Plugin.SubtitleCat.Models;
 using Jellyfin.Plugin.SubtitleCat.Parsing;
+using Xunit;
 
 namespace Jellyfin.Plugin.SubtitleCat.Tests;
 
 // Exactly 20 directed cases, all using local strings or a fake HTTP handler.
-public static class SubtitleCatOfflineTests
+public sealed class SubtitleCatOfflineTests
 {
-    private static int count;
+    private int count;
 
-    public static async Task<int> Main()
+    [Fact]
+    public async Task AllDirectedOfflineCasesPass()
+    {
+        var exitCode = await Main();
+        Xunit.Assert.Equal(0, exitCode);
+    }
+
+    private async Task<int> Main()
     {
         var parser = new SubtitleCatParser();
         var origin = new Uri("https://www.subtitlecat.com/");
@@ -119,7 +127,7 @@ public static class SubtitleCatOfflineTests
         try { action(); return false; }
         catch (T) { return true; }
     }
-    private static void Assert(bool condition, string message)
+    private void Assert(bool condition, string message)
     {
         if (!condition) throw new InvalidOperationException($"FAIL: {message}");
         Console.WriteLine($"PASS {++count:00}: {message}");

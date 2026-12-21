@@ -2,8 +2,8 @@ using Jellyfin.Plugin.SubtitleCat.Configuration;
 using Jellyfin.Plugin.SubtitleCat.Infrastructure;
 using Jellyfin.Plugin.SubtitleCat.Models;
 using Jellyfin.Plugin.SubtitleCat.Parsing;
+using MediaBrowser.Controller.Providers;
 using MediaBrowser.Controller.Subtitles;
-using MediaBrowser.Model.Entities;
 using MediaBrowser.Model.Providers;
 
 namespace Jellyfin.Plugin.SubtitleCat;
@@ -45,7 +45,17 @@ public sealed class SubtitleCatProvider : ISubtitleProvider
         return results.Take(Math.Clamp(configuration.MaxResults, 1, 100)).Select(MapResult).ToArray();
     }
 
-    public Task<Stream> GetSubtitles(string id, CancellationToken cancellationToken) => downloader.DownloadAsync(id, cancellationToken);
+    public async Task<SubtitleResponse> GetSubtitles(string id, CancellationToken cancellationToken)
+    {
+        var subtitleId = SubtitleCatSubtitleId.Decode(id);
+        var stream = await downloader.DownloadAsync(id, cancellationToken).ConfigureAwait(false);
+        return new SubtitleResponse
+        {
+            Language = SubtitleCatLanguage.Normalize(subtitleId.Language).ThreeLetterCode,
+            Format = "srt",
+            Stream = stream,
+        };
+    }
 
     private static Uri NormalizeBaseUri(string baseUrl)
     {
@@ -55,10 +65,10 @@ public sealed class SubtitleCatProvider : ISubtitleProvider
     private static string BuildQuery(SubtitleSearchRequest request)
     {
         var query = request.Name.Trim();
-        if (request.Year is > 0) query += $" {request.Year}";
-        if (request.SeasonNumber is >= 0 && request.EpisodeNumber is >= 0)
+        if (request.ProductionYear is > 0) query += $" {request.ProductionYear}";
+        if (request.ParentIndexNumber is >= 0 && request.IndexNumber is >= 0)
         {
-            query += $" S{request.SeasonNumber:00}E{request.EpisodeNumber:00}";
+            query += $" S{request.ParentIndexNumber:00}E{request.IndexNumber:00}";
         }
 
         return query;
@@ -72,12 +82,11 @@ public sealed class SubtitleCatProvider : ISubtitleProvider
         {
             Id = id,
             Name = result.Name,
-            Language = language.SiteCode,
             ThreeLetterISOLanguageName = language.ThreeLetterCode,
             ProviderName = "SubtitleCat",
             Format = "srt",
             IsHashMatch = false,
-            Score = result.Score,
+            CommunityRating = (float)result.Score,
         };
     }
 }
