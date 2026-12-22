@@ -12,9 +12,17 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
+    <PackageReference Include="Jellyfin.Controller" Version="12.4.0" />
+    <PackageReference Include="Jellyfin.Model" Version="12.4.0" />
+    <PackageReference Include="Jellyfin.Common" Version="12.4.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.14" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="SubtitleCatOfflineTests.cs" />
+    <Compile Include="../Plugin.cs" Link="Plugin.cs" />
+    <Compile Include="../SubtitleCatProvider.cs" Link="SubtitleCatProvider.cs" />
+    <Compile Include="../SubtitleCatDownloader.cs" Link="SubtitleCatDownloader.cs" />
+    <Compile Include="../Configuration/PluginConfiguration.cs" Link="Configuration/PluginConfiguration.cs" />
     <Compile Include="../Models/SubtitleCatModels.cs" Link="Models/SubtitleCatModels.cs" />
     <Compile Include="../Models/SubtitleCatDownloadSelection.cs" Link="Models/SubtitleCatDownloadSelection.cs" />
     <Compile Include="../Infrastructure/SubtitleCatUriPolicy.cs" Link="Infrastructure/SubtitleCatUriPolicy.cs" />

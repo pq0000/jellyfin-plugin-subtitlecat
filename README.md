@@ -19,8 +19,9 @@ Implementation status (AGT-22):
   `dotnet test Tests/Jellyfin.Plugin.SubtitleCat.OfflineTests.csproj`.
 - Failed assertions are reported as failed xUnit tests, so `dotnet test`
   returns a non-zero exit code when any assertion or test fails.
-- Jellyfin host adapter wiring and NuGet package alignment remain pending the
-  official 12.x package evidence; no release DLL is claimed by this skeleton.
+- Jellyfin host service registration is implemented; loading inside a real
+  Jellyfin host remains unverified. The 12.4.0 Controller/Model packages
+  restore and compile locally; no release DLL or deployment is claimed.
 
 Installation:
 - Manual DLL deployment to `<jellyfin data>/plugins/SubtitleCat/`
@@ -43,8 +44,8 @@ AGT-22 实现状态：
 - 本地定向离线测试：
   `dotnet test Tests/Jellyfin.Plugin.SubtitleCat.OfflineTests.csproj`。
 - 断言或测试失败会报告为失败测试，`dotnet test` 返回非零退出码。
-- Jellyfin 宿主适配与 NuGet 版本对齐仍待官方 12.x 包证据；本骨架不声称
-  已产出可发布 DLL。
+- Jellyfin 宿主服务注册已补齐；在真实 Jellyfin 宿主内加载仍待验证。
+  12.4.0 Controller/Model 包可在本地 restore 与编译；不声称已产出可发布 DLL。
 
 免责声明：字幕版权归上传者所有。本项目与 SubtitleCat、Jellyfin 无隶属关系。
 

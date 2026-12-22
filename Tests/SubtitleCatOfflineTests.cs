@@ -3,6 +3,8 @@ using System.Text;
 using Jellyfin.Plugin.SubtitleCat.Infrastructure;
 using Jellyfin.Plugin.SubtitleCat.Models;
 using Jellyfin.Plugin.SubtitleCat.Parsing;
+using MediaBrowser.Controller.Subtitles;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace Jellyfin.Plugin.SubtitleCat.Tests;
@@ -27,6 +29,15 @@ public sealed class SubtitleCatOfflineTests
         var rows = parser.ParseSearch(ReadFixture("search.html"), origin, "zh-CN");
         Assert(rows.Count == 1 && rows[0].Rating == 4.5 && rows[0].Downloads == 1200 &&
             rows[0].SeasonEpisode == "S01E01", "decimal rating, counts and episode survive search parsing"); // 1
+        var realSearch = parser.ParseSearch(ReadFixture("search.real.html"), origin, null);
+        Assert(realSearch.Count > 0, "real public search snapshot parses at least one detail result");
+        var realDetail = parser.ParseDetail(ReadFixture("detail.real.html"), new Uri(origin, realSearch[0].DetailUrl));
+        Assert(realDetail.Downloads.Count > 0, "real public detail snapshot parses at least one SRT link");
+        var services = new ServiceCollection();
+        services.AddSingleton<ISubtitleProvider, SubtitleCatProvider>();
+        var container = services.BuildServiceProvider();
+        var resolvedProvider = container.GetRequiredService<ISubtitleProvider>();
+        Assert(resolvedProvider.Name == "SubtitleCat", "DI container resolves the registered subtitle provider");
         Assert(Parse("example-show-chi.srt").Single().Url == new Uri(page, "example-show-chi.srt").ToString(),
             "basename relative link"); // 2
         Assert(Parse("/subs/123/example-show-zh-cn.srt").Single().Language == "zh-cn", "root relative zh-cn"); // 3
