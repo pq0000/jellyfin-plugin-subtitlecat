@@ -1,0 +1,20 @@
+{
+  "guid": "c9b9e0f5-3a1d-4f5a-8b6e-2d7f8a9b0c1d",
+  "name": "SubtitleCat",
+  "owner": "SubtitleCat",
+  "id": "SubtitleCat",
+  "versions": [
+    {
+      "guid": "c9b9e0f5-3a1d-4f5a-8b6e-2d7f8a9b0c1d",
+      "name": "SubtitleCat",
+      "overview": "Jellyfin subtitle plugin for SubtitleCat (subtitlecat.com) with offline Traditional-to-Simplified Chinese conversion.",
+      "description": "Downloads subtitle candidates from subtitlecat.com for a media item and converts Traditional Chinese to Simplified in-process using bundled OpenCC-derived data. Jellyfin 12.4 only, single site, offline conversion.",
+      "changes": "- v1.0.0\n- Initial release for Jellyfin 12.4 (targetAbi 12.4.0.0).\n- SubtitleCat single-site subtitle search and SRT download.\n- Offline Traditional->Simplified conversion via bundled OpenCC-derived data (no external translation API).\n- Manual install: copy DLL, deps.json, manifest.json and NOTICE into plugins/SubtitleCat/.\n- Known limits: Traditional->Simplified only; out-of-vocabulary terms kept as-is; all failure paths degrade to empty result or refuse download (no partial subtitles); site structure changes require fixture updates.",
+      "timestamp": "2026-12-29T02:15:00Z",
+      "version": "1.0.0",
+      "targetAbi": "12.4.0.0",
+      "sourceUrl": "https://github.com/pq0000/jellyfin-plugin-subtitlecat/releases/download/v1.0.0/SubtitleCat.zip",
+      "checksum": "b2ea0a42eccf2e2a13ffe98cd366c791"
+    }
+  ]
+}
