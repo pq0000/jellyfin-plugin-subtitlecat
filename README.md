@@ -23,6 +23,9 @@ SRT subtitles from **subtitlecat.com only**.
 - The plugin assembly and its embedded conversion table are loaded by the
   Jellyfin host; no separate SDK or runtime install is required on the Jellyfin
   server beyond the host itself.
+- The plugin version reported by the host plugin metadata is read from the
+  assembly `AssemblyVersion`/`FileVersion`, not from the `version` field in
+  `manifest.json`; keep both pinned together in the `.csproj`.
 
 ### Installation
 

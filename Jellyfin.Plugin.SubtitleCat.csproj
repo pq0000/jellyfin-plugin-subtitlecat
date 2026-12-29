@@ -3,9 +3,13 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <AssemblyName>Jellyfin.Plugin.SubtitleCat</AssemblyName>
     <RootNamespace>Jellyfin.Plugin.SubtitleCat</RootNamespace>
+    <!-- Host runtime plugin version (meta.json version) is read from the
+         assembly version, not from manifest.json. Pin it to 1.0.1.0. -->
+    <Version>1.0.1</Version>
+    <AssemblyVersion>1.0.1.0</AssemblyVersion>
+    <FileVersion>1.0.1.0</FileVersion>
   </PropertyGroup>
 
   <ItemGroup>
