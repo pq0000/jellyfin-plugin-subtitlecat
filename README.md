@@ -19,7 +19,7 @@ SRT subtitles from **subtitlecat.com only**.
 
 ### Requirements
 
-- Jellyfin server 12.4 (ABI `12.4.0.0`).
+- Jellyfin server 12.0 or later (targetAbi `12.0.0.0`; validated through 12.4, covers 12.2).
 - The plugin assembly and its embedded conversion table are loaded by the
   Jellyfin host; no separate SDK or runtime install is required on the Jellyfin
   server beyond the host itself.
