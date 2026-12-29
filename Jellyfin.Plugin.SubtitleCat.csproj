@@ -6,10 +6,10 @@
     <AssemblyName>Jellyfin.Plugin.SubtitleCat</AssemblyName>
     <RootNamespace>Jellyfin.Plugin.SubtitleCat</RootNamespace>
     <!-- Host runtime plugin version (meta.json version) is read from the
-         assembly version, not from manifest.json. Pin it to 1.0.2.0. -->
-    <Version>1.0.2</Version>
-    <AssemblyVersion>1.0.2.0</AssemblyVersion>
-    <FileVersion>1.0.2.0</FileVersion>
+         assembly version, not from manifest.json. Pin it to 1.1.0.0. -->
+    <Version>1.1.0</Version>
+    <AssemblyVersion>1.1.0.0</AssemblyVersion>
+    <FileVersion>1.1.0.0</FileVersion>
   </PropertyGroup>
 
   <ItemGroup>

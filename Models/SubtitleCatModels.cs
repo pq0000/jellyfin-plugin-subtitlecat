@@ -9,7 +9,8 @@ public sealed record SubtitleCatSearchResult(
     double Score,
     int Downloads,
     double Rating,
-    bool IsConverted = false);
+    bool IsConverted = false,
+    double Relevance = 0);
 
 public sealed record SubtitleCatDetail(
     string DetailUrl,

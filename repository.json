@@ -6,6 +6,43 @@
     "id": "SubtitleCat",
     "overview": "Jellyfin subtitle plugin for SubtitleCat (subtitlecat.com) with offline Traditional-to-Simplified Chinese conversion.",
     "description": "Downloads subtitle candidates from subtitlecat.com for a media item and converts Traditional Chinese to Simplified in-process using bundled OpenCC-derived data. Targets the Jellyfin 12.0 ABI baseline so it loads on 12.0 through 12.4. Single site, offline conversion.",
-    "versions": []
+    "versions": [
+      {
+        "guid": "c9b9e0f5-3a1d-4f5a-8b6e-2d7f8a9b0c1d",
+        "name": "SubtitleCat",
+        "overview": "Jellyfin subtitle plugin for SubtitleCat (subtitlecat.com) with offline Traditional-to-Simplified Chinese conversion.",
+        "description": "SubtitleCat single-site subtitle search and SRT download, with in-process offline Traditional-to-Simplified conversion. Targets Jellyfin 12.0 ABI, loads on 12.0-12.4 (incl. 12.2).",
+        "changes": "- v1.0.2\n- ABI lowered to the Jellyfin 12.0 baseline (targetAbi 12.0.0.0, targetVersion 12.0), compiled against Jellyfin.Controller/Model 12.0.0, so the plugin installs on Jellyfin 12.0 through 12.4 including 12.2 (the previous 12.4.0.0 ABI was filtered out on lower-version servers).\n- Version metadata bumped to 1.0.2 with assembly/file version 1.0.2.0.\n- No provider or downloader business-logic change versus v1.0.1; subtitle search/download and offline traditional-to-simplified conversion retained; deterministic offline tests retained.",
+        "timestamp": "2026-12-29T06:07:00Z",
+        "version": "1.0.2",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/pq0000/jellyfin-plugin-subtitlecat/releases/download/v1.0.2/SubtitleCat.zip",
+        "checksum": "9986aace52e7cd52ac7c5fdf3ef132ba"
+      },
+      {
+        "guid": "c9b9e0f5-3a1d-4f5a-8b6e-2d7f8a9b0c1d",
+        "name": "SubtitleCat",
+        "overview": "Jellyfin subtitle plugin for SubtitleCat (subtitlecat.com) with offline Traditional-to-Simplified Chinese conversion.",
+        "description": "SubtitleCat single-site subtitle search and SRT download, with in-process offline Traditional-to-Simplified conversion. Jellyfin 12.4 only.",
+        "changes": "- v1.0.1\n- Version metadata fix: pinned assembly version 1.0.1.0 (csproj Version/AssemblyVersion/FileVersion) and manifest version 1.0.1; rebuild validated on a clean data directory with a real subtitle pipeline.\n- Same feature set as v1.0.0; v1.0.0 release kept for reference.",
+        "timestamp": "2026-12-29T04:35:00Z",
+        "version": "1.0.1",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/pq0000/jellyfin-plugin-subtitlecat/releases/download/v1.0.1/SubtitleCat.zip",
+        "checksum": "b3fec670229ee07d46967117ca020b82"
+      },
+      {
+        "guid": "c9b9e0f5-3a1d-4f5a-8b6e-2d7f8a9b0c1d",
+        "name": "SubtitleCat",
+        "overview": "Jellyfin subtitle plugin for SubtitleCat (subtitlecat.com) with offline Traditional-to-Simplified Chinese conversion.",
+        "description": "SubtitleCat single-site subtitle search and SRT download, with in-process offline Traditional-to-Simplified conversion. Jellyfin 12.4 only.",
+        "changes": "- v1.0.0\n- Initial release for Jellyfin 12.4 (targetAbi 12.4.0.0).\n- SubtitleCat single-site subtitle search and SRT download.\n- Offline Traditional->Simplified conversion via bundled OpenCC-derived data (no external translation API).\n- Manual install: copy DLL, deps.json, manifest.json and NOTICE into plugins/SubtitleCat/.\n- Known limits: Traditional->Simplified only; out-of-vocabulary terms kept as-is; all failure paths degrade to empty result or refuse download (no partial subtitles); site structure changes require fixture updates.",
+        "timestamp": "2026-12-29T02:15:00Z",
+        "version": "1.0.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/pq0000/jellyfin-plugin-subtitlecat/releases/download/v1.0.0/SubtitleCat.zip",
+        "checksum": "b2ea0a42eccf2e2a13ffe98cd366c791"
+      }
+    ]
   }
 ]

@@ -19,6 +19,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="SubtitleCatOfflineTests.cs" />
+    <Compile Include="NoiseFileNameTitleTests.cs" />
     <Compile Include="../Plugin.cs" Link="Plugin.cs" />
     <Compile Include="../SubtitleCatProvider.cs" Link="SubtitleCatProvider.cs" />
     <Compile Include="../SubtitleCatDownloader.cs" Link="SubtitleCatDownloader.cs" />
@@ -32,6 +33,7 @@
     <Compile Include="../Parsing/SubtitleCatParser.cs" Link="Parsing/SubtitleCatParser.cs" />
     <Compile Include="../Parsing/SrtValidator.cs" Link="Parsing/SrtValidator.cs" />
     <Compile Include="../Parsing/TraditionalToSimplifiedConverter.cs" Link="Parsing/TraditionalToSimplifiedConverter.cs" />
+    <Compile Include="../Search/TitleQueryBuilder.cs" Link="Search/TitleQueryBuilder.cs" />
     <EmbeddedResource Include="../Parsing/TraditionalToSimplifiedData.tsv" Link="Parsing/TraditionalToSimplifiedData.tsv" />
     <None Include="../Fixtures/*.html" LinkBase="Fixtures" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../Fixtures/*.srt" LinkBase="Fixtures" CopyToOutputDirectory="PreserveNewest" />

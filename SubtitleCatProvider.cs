@@ -1,10 +1,13 @@
+using System.Diagnostics;
 using Jellyfin.Plugin.SubtitleCat.Configuration;
 using Jellyfin.Plugin.SubtitleCat.Infrastructure;
 using Jellyfin.Plugin.SubtitleCat.Models;
 using Jellyfin.Plugin.SubtitleCat.Parsing;
+using Jellyfin.Plugin.SubtitleCat.Search;
 using MediaBrowser.Controller.Providers;
 using MediaBrowser.Controller.Subtitles;
 using MediaBrowser.Model.Providers;
+using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.SubtitleCat;
 
@@ -14,9 +17,13 @@ public sealed class SubtitleCatProvider : ISubtitleProvider
     private readonly SubtitleCatParser parser;
     private readonly SubtitleCatDownloader downloader;
     private readonly PluginConfiguration configuration;
+    private readonly ILogger<SubtitleCatProvider>? logger;
 
-    public SubtitleCatProvider()
+    private const int MinimumQueryCandidateCount = 3;
+
+    public SubtitleCatProvider(ILogger<SubtitleCatProvider>? logger = null)
     {
+        this.logger = logger;
         configuration = Plugin.Instance?.Configuration ?? new PluginConfiguration();
         http = new SubtitleCatHttpClient(SubtitleCatUriPolicy.ParseOrigin(configuration.BaseUrl));
         parser = new SubtitleCatParser();
@@ -27,12 +34,14 @@ public sealed class SubtitleCatProvider : ISubtitleProvider
         SubtitleCatHttpClient http,
         SubtitleCatParser parser,
         SubtitleCatDownloader downloader,
-        PluginConfiguration configuration)
+        PluginConfiguration configuration,
+        ILogger<SubtitleCatProvider>? logger = null)
     {
         this.http = http;
         this.parser = parser;
         this.downloader = downloader;
         this.configuration = configuration;
+        this.logger = logger;
     }
 
     public string Name => "SubtitleCat";
@@ -42,26 +51,130 @@ public sealed class SubtitleCatProvider : ISubtitleProvider
     public async Task<IEnumerable<RemoteSubtitleInfo>> Search(SubtitleSearchRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        if (string.IsNullOrWhiteSpace(request.Name))
+        var stopwatch = Stopwatch.StartNew();
+        var resolution = TitleQueryBuilder.Resolve(request, configuration);
+        if (string.IsNullOrWhiteSpace(resolution.SearchQuery))
         {
+            LogInformation(
+                "SubtitleCat search skipped because no usable title source was available: titleSource={TitleSource}",
+                resolution.SelectedSource);
             return Array.Empty<RemoteSubtitleInfo>();
         }
 
-        var query = BuildQuery(request);
         var baseUri = NormalizeBaseUri(configuration.BaseUrl);
         var requestedLanguage = string.IsNullOrWhiteSpace(request.Language)
             ? configuration.PreferredLanguage
             : request.Language;
-        var searchUri = new Uri(baseUri, $"?search={Uri.EscapeDataString(query)}&show=1000");
-        var html = await http.GetStringAsync(searchUri, cancellationToken).ConfigureAwait(false);
-        var rows = ParseSearchSafely(html, baseUri);
-        var topRows = rows
-            .OrderByDescending(item => item.Score)
-            .Take(Math.Clamp(configuration.MaxResults, 1, 100));
+
+        LogInformation(
+            "SubtitleCat search started: titleSource={TitleSource}, usedFallback={UsedFallback}, fallbackReason={FallbackReason}, query={Query}, queryVariantCount={QueryVariantCount}, language={Language}, fuzzy={Fuzzy}",
+            resolution.SelectedSource,
+            resolution.UsedFallback,
+            resolution.FallbackReason ?? "none",
+            resolution.LogQuery,
+            resolution.QueryVariants.Count,
+            requestedLanguage,
+            configuration.EnableFuzzyTitleSearch);
+
+        var mergedRows = new Dictionary<string, SubtitleCatSearchResult>(StringComparer.OrdinalIgnoreCase);
+        Exception? lastSearchException = null;
+        int? selectedVariantIndex = null;
+        string? selectedQuery = null;
+
+        for (var variantIndex = 0; variantIndex < resolution.QueryVariants.Count; variantIndex++)
+        {
+            var query = resolution.QueryVariants[variantIndex];
+            var searchUri = new Uri(baseUri, $"?search={Uri.EscapeDataString(query)}&show=1000");
+
+            try
+            {
+                LogInformation(
+                    "SubtitleCat search query attempt started: variantIndex={VariantIndex}, query={Query}",
+                    variantIndex,
+                    query);
+
+                var html = await http.GetStringAsync(searchUri, cancellationToken).ConfigureAwait(false);
+                var variantRows = ParseSearchSafely(html, baseUri);
+                var addedCount = 0;
+
+                foreach (var row in variantRows)
+                {
+                    if (!mergedRows.TryGetValue(row.DetailUrl, out var existing))
+                    {
+                        mergedRows[row.DetailUrl] = row;
+                        addedCount++;
+                    }
+                    else if (row.Score > existing.Score)
+                    {
+                        mergedRows[row.DetailUrl] = row;
+                    }
+                }
+
+                LogInformation(
+                    "SubtitleCat search query attempt completed: variantIndex={VariantIndex}, query={Query}, candidateCount={CandidateCount}, addedCount={AddedCount}, mergedCandidateCount={MergedCandidateCount}",
+                    variantIndex,
+                    query,
+                    variantRows.Count,
+                    addedCount,
+                    mergedRows.Count);
+
+                if (variantRows.Count >= MinimumQueryCandidateCount)
+                {
+                    selectedVariantIndex = variantIndex;
+                    selectedQuery = query;
+                    break;
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                lastSearchException = ex;
+                LogWarning(
+                    "SubtitleCat search query attempt failed: variantIndex={VariantIndex}, query={Query}, errorType={ErrorType}",
+                    variantIndex,
+                    query,
+                    ex.GetType().Name);
+            }
+        }
+
+        if (mergedRows.Count == 0 && lastSearchException is not null)
+        {
+            throw lastSearchException;
+        }
+
+        var rows = mergedRows.Values.ToArray();
+        LogInformation(
+            "SubtitleCat search variants completed: attemptedVariantCount={AttemptedVariantCount}, selectedVariantIndex={SelectedVariantIndex}, selectedQuery={SelectedQuery}, mergedCandidateCount={MergedCandidateCount}",
+            resolution.QueryVariants.Count,
+            selectedVariantIndex?.ToString() ?? "none",
+            selectedQuery ?? "none",
+            rows.Length);
+
+        var maxResults = Math.Clamp(configuration.MaxResults, 1, 100);
+        var minimumRelevance = Math.Clamp(configuration.MinimumTitleRelevance, 0d, 1d);
+        var scoredRows = rows
+            .Select(row =>
+            {
+                var comparable = TitleQueryBuilder.IsTitleComparable(resolution, row.Name);
+                var relevance = TitleQueryBuilder.MatchScore(resolution, row.Name, request);
+                return new { row, comparable, relevance };
+            })
+            .Where(item => !configuration.EnableFuzzyTitleSearch ||
+                           !item.comparable ||
+                           item.relevance >= minimumRelevance)
+            .OrderByDescending(item => item.relevance)
+            .ThenByDescending(item => item.row.Score)
+            .Take(maxResults)
+            .Select(item => item.row with { Relevance = item.relevance });
 
         var results = new List<SubtitleCatSearchResult>();
-        foreach (var row in topRows)
+        var detailIndex = 0;
+        foreach (var row in scoredRows)
         {
+            detailIndex++;
             if (SubtitleCatLanguage.IsChinese(requestedLanguage))
             {
                 results.AddRange(await ExpandChineseDetailAsync(row, requestedLanguage, cancellationToken)
@@ -70,6 +183,8 @@ public sealed class SubtitleCatProvider : ISubtitleProvider
             else if (SubtitleCatLanguage.Matches(requestedLanguage, row.Language))
             {
                 results.Add(row);
+                LogDebug("SubtitleCat search row selected directly: detailIndex={DetailIndex}, language={Language}",
+                    detailIndex, row.Language);
             }
             else
             {
@@ -78,14 +193,21 @@ public sealed class SubtitleCatProvider : ISubtitleProvider
             }
         }
 
-        return results
+        var finalResults = results
             .DistinctBy(item => $"{item.DetailUrl}|{SubtitleCatLanguage.Normalize(item.Language).SiteCode}|{item.IsConverted}",
                 StringComparer.OrdinalIgnoreCase)
             .OrderBy(item => VariantPreference(item, requestedLanguage))
+            .ThenByDescending(item => item.Relevance)
             .ThenByDescending(item => item.Score)
-            .Take(Math.Clamp(configuration.MaxResults, 1, 100))
+            .Take(maxResults)
             .Select(MapResult)
             .ToArray();
+
+        LogInformation(
+            "SubtitleCat search completed: resultCount={ResultCount}, elapsedMs={ElapsedMs}",
+            finalResults.Length,
+            stopwatch.ElapsedMilliseconds);
+        return finalResults;
     }
 
     public async Task<SubtitleResponse> GetSubtitles(string id, CancellationToken cancellationToken)
@@ -107,16 +229,28 @@ public sealed class SubtitleCatProvider : ISubtitleProvider
     private static Uri NormalizeBaseUri(string baseUrl) =>
         SubtitleCatUriPolicy.ParseOrigin(baseUrl);
 
-    private static string BuildQuery(SubtitleSearchRequest request)
+    private void LogInformation(string message, params object[] args)
     {
-        var query = request.Name.Trim();
-        if (request.ProductionYear is > 0) query += $" {request.ProductionYear}";
-        if (request.ParentIndexNumber is >= 0 && request.IndexNumber is >= 0)
+        if (configuration.EnableDiagnosticLogging)
         {
-            query += $" S{request.ParentIndexNumber:00}E{request.IndexNumber:00}";
+            logger?.LogInformation(message, args);
         }
+    }
 
-        return query;
+    private void LogWarning(string message, params object[] args)
+    {
+        if (configuration.EnableDiagnosticLogging)
+        {
+            logger?.LogWarning(message, args);
+        }
+    }
+
+    private void LogDebug(string message, params object[] args)
+    {
+        if (configuration.EnableDiagnosticLogging)
+        {
+            logger?.LogDebug(message, args);
+        }
     }
 
     private async Task<IReadOnlyList<SubtitleCatSearchResult>> ExpandChineseDetailAsync(
@@ -137,6 +271,11 @@ public sealed class SubtitleCatProvider : ISubtitleProvider
         {
             // The search row itself can still be downloadable if its language
             // was inferred correctly. Detail expansion is an enhancement.
+            LogWarning(
+                "SubtitleCat Chinese detail expansion failed and degraded: language={Language}, fallback={Fallback}, errorType={ErrorType}",
+                requestedLanguage,
+                SubtitleCatLanguage.IsChinese(row.Language) ? "original_search_row" : "empty",
+                ex.GetType().Name);
             return SubtitleCatLanguage.IsChinese(row.Language)
                 ? new[] { row with { IsConverted = false } }
                 : Array.Empty<SubtitleCatSearchResult>();
@@ -181,6 +320,8 @@ public sealed class SubtitleCatProvider : ISubtitleProvider
             }
         }
 
+        LogDebug("SubtitleCat Chinese detail expansion selected: language={Language}, candidateCount={Count}",
+            requestedLanguage, candidates.Count);
         return candidates;
     }
 
@@ -192,26 +333,25 @@ public sealed class SubtitleCatProvider : ISubtitleProvider
         try
         {
             var detail = await FetchDetailAsync(row.DetailUrl, cancellationToken).ConfigureAwait(false);
-            return detail.Downloads
+            var candidates = detail.Downloads
                 .Where(link => !link.IsOriginal && SubtitleCatLanguage.Matches(requestedLanguage, link.Language))
                 .GroupBy(link => SubtitleCatLanguage.Normalize(link.Language).SiteCode, StringComparer.OrdinalIgnoreCase)
                 .Select(group => CreateVariant(row, group.Key, false))
                 .ToArray();
+            LogDebug("SubtitleCat detail expansion selected: language={Language}, candidateCount={Count}",
+                requestedLanguage, candidates.Length);
+            return candidates;
         }
         catch (OperationCanceledException)
         {
             throw;
         }
-        catch (HttpRequestException)
+        catch (Exception ex) when (ex is HttpRequestException or InvalidDataException or FormatException)
         {
-            return Array.Empty<SubtitleCatSearchResult>();
-        }
-        catch (InvalidDataException)
-        {
-            return Array.Empty<SubtitleCatSearchResult>();
-        }
-        catch (FormatException)
-        {
+            LogWarning(
+                "SubtitleCat detail expansion failed and was skipped: language={Language}, errorType={ErrorType}",
+                requestedLanguage,
+                ex.GetType().Name);
             return Array.Empty<SubtitleCatSearchResult>();
         }
     }

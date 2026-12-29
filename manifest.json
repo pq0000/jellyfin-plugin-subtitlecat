@@ -1,7 +1,7 @@
 {
-  "name": "Jellyfin.Plugin.SubtitleCat",
-  "version": "1.0.2",
-  "description": "SubtitleCat subtitle provider plugin for Jellyfin (subtitlecat.com single site, offline traditional-to-simplified conversion)",
+  "name": "SubtitleCat",
+  "version": "1.1.0",
+  "description": "SubtitleCat subtitle provider plugin for Jellyfin with configurable title sources/query templates, noise-tolerant fuzzy title matching, offline traditional-to-simplified conversion, and minimal diagnostic logging",
   "guid": "c9b9e0f5-3a1d-4f5a-8b6e-2d7f8a9b0c1d",
   "category": "Subtitles",
   "targetAbi": "12.0.0.0",
@@ -9,14 +9,14 @@
   "sourceUrl": "https://github.com/pq0000/jellyfin-plugin-subtitlecat",
   "checksum": "",
   "checksumNote": "Standard PluginManifest field. Upstream PluginManifest defines no package checksum property, so this field stays empty; it is not the release-zip checksum. The host catalog entry checksum belongs to the external repository manifest. The release zip's own hash cannot be embedded inside this manifest (self-referential hash impossibility).",
-  "timestamp": "2026-12-29T05:52:00.000000+00:00",
-  "changelog": "v1.0.2 ABI lowered to the Jellyfin 12.0 baseline (targetAbi 12.0.0.0, targetVersion 12.0) so the plugin installs on Jellyfin 12.0 through 12.4, including 12.2. Version metadata bumped to 1.0.2 with assembly/file version 1.0.2.0; compiled against Jellyfin.Controller/Model 12.0.0. No provider or downloader business-logic change versus v1.0.1; subtitle search/download and offline traditional-to-simplified conversion retained; deterministic offline tests retained.",
+  "timestamp": "2026-12-29T10:39:08.000000+00:00",
+  "changelog": "v1.1.0 simplified: catalog-code priority + fuzzy search + diagnostic logs + offline trad-to-simp; settings page removed; manifest name aligned to SubtitleCat for clean install/uninstall. targetAbi 12.0.0.0.",
   "assemblies": [
     "Jellyfin.Plugin.SubtitleCat.dll"
   ],
   "payloadVerification": {
     "note": "Optional supplementary field, not read or verified by the Jellyfin host. Records the DLL SHA-256 for human verification only.",
     "assembly": "Jellyfin.Plugin.SubtitleCat.dll",
-    "assemblySha256": "62b92d79ff35c0d98b1b9a1ce89aa37d793cac7f9cd1d71deb4996301449e360"
+    "assemblySha256": "ee3a465d6aa639377bce21b2beb6ebe58b9801f327b6ded8e92369a2308655b8"
   }
 }
