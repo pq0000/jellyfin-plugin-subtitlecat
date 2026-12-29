@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AssemblyName>Jellyfin.Plugin.SubtitleCat</AssemblyName>
+    <RootNamespace>Jellyfin.Plugin.SubtitleCat</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Tests/**/*.cs;src/**/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Version is pinned to the requested Jellyfin 12.4 ABI line; restore is left to the host. -->
+    <PackageReference Include="Jellyfin.Controller" Version="12.4.0" ExcludeAssets="runtime" />
+    <PackageReference Include="Jellyfin.Model" Version="12.4.0" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Parsing\TraditionalToSimplifiedData.tsv" />
+    <None Include="Parsing\TraditionalToSimplifiedData.NOTICE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

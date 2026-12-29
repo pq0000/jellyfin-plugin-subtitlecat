@@ -1,0 +1,50 @@
+name: SubtitleCat plugin build
+
+on:
+  push:
+    branches:
+      - "main"
+      - "dsbot/**"
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore main project
+        run: dotnet restore Jellyfin.Plugin.SubtitleCat.csproj
+
+      - name: Build main project
+        run: dotnet build Jellyfin.Plugin.SubtitleCat.csproj --configuration Release --no-restore
+
+      - name: Run offline tests
+        run: dotnet test Tests/Jellyfin.Plugin.SubtitleCat.OfflineTests.csproj --configuration Release
+
+      - name: Publish plugin assembly
+        run: dotnet publish Jellyfin.Plugin.SubtitleCat.csproj --configuration Release --output publish/plugin --no-restore
+
+      - name: Package plugin and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp manifest.json publish/plugin/
+          cd publish/plugin
+          zip -r ../../dist/SubtitleCat.zip .
+          cd ../../dist
+          sha256sum SubtitleCat.zip > SubtitleCat.zip.sha256
+
+      - name: Upload plugin artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: subtitlecat-plugin
+          path: dist/

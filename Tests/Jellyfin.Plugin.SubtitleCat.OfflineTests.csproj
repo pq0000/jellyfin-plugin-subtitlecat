@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Jellyfin.Controller" Version="12.4.0" />
+    <PackageReference Include="Jellyfin.Model" Version="12.4.0" />
+    <PackageReference Include="Jellyfin.Common" Version="12.4.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.14" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="SubtitleCatOfflineTests.cs" />
+    <Compile Include="../Plugin.cs" Link="Plugin.cs" />
+    <Compile Include="../SubtitleCatProvider.cs" Link="SubtitleCatProvider.cs" />
+    <Compile Include="../SubtitleCatDownloader.cs" Link="SubtitleCatDownloader.cs" />
+    <Compile Include="../Configuration/PluginConfiguration.cs" Link="Configuration/PluginConfiguration.cs" />
+    <Compile Include="../Models/SubtitleCatModels.cs" Link="Models/SubtitleCatModels.cs" />
+    <Compile Include="../Models/SubtitleCatDownloadSelection.cs" Link="Models/SubtitleCatDownloadSelection.cs" />
+    <Compile Include="../Infrastructure/SubtitleCatUriPolicy.cs" Link="Infrastructure/SubtitleCatUriPolicy.cs" />
+    <Compile Include="../Infrastructure/SubtitleCatHttpClient.cs" Link="Infrastructure/SubtitleCatHttpClient.cs" />
+    <Compile Include="../Infrastructure/RequestRateLimiter.cs" Link="Infrastructure/RequestRateLimiter.cs" />
+    <Compile Include="../Parsing/SubtitleCatLanguage.cs" Link="Parsing/SubtitleCatLanguage.cs" />
+    <Compile Include="../Parsing/SubtitleCatParser.cs" Link="Parsing/SubtitleCatParser.cs" />
+    <Compile Include="../Parsing/SrtValidator.cs" Link="Parsing/SrtValidator.cs" />
+    <Compile Include="../Parsing/TraditionalToSimplifiedConverter.cs" Link="Parsing/TraditionalToSimplifiedConverter.cs" />
+    <EmbeddedResource Include="../Parsing/TraditionalToSimplifiedData.tsv" Link="Parsing/TraditionalToSimplifiedData.tsv" />
+    <None Include="../Fixtures/*.html" LinkBase="Fixtures" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../Fixtures/*.srt" LinkBase="Fixtures" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
