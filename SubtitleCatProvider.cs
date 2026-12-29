@@ -320,6 +320,14 @@ public sealed class SubtitleCatProvider : ISubtitleProvider
             }
         }
 
+        if (candidates.Count == 0 && detail.Downloads.Any(link => link.IsOriginal))
+        {
+            // No Chinese variant generated on the site yet: offer on-demand
+            // generation (the site's Translate button), done locally at
+            // download time from the original SRT.
+            candidates.Add(CreateVariant(row, "chi", false) with { GenerateTranslation = true });
+        }
+
         LogDebug("SubtitleCat Chinese detail expansion selected: language={Language}, candidateCount={Count}",
             requestedLanguage, candidates.Count);
         return candidates;
@@ -444,12 +452,15 @@ public sealed class SubtitleCatProvider : ISubtitleProvider
             result.DetailUrl,
             result.Language,
             false,
-            result.IsConverted).Encode();
+            result.IsConverted,
+            result.GenerateTranslation).Encode();
 
         var displayName = result.Name;
         if (language.SiteCode is "chi" or "zht")
         {
-            var variant = result.IsConverted
+            var variant = result.GenerateTranslation
+                ? "點擊生成簡體"
+                : result.IsConverted
                 ? "繁體轉簡體"
                 : language.SiteCode == "chi"
                     ? "簡體中文"

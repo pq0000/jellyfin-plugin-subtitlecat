@@ -10,7 +10,8 @@ public sealed record SubtitleCatSearchResult(
     int Downloads,
     double Rating,
     bool IsConverted = false,
-    double Relevance = 0);
+    double Relevance = 0,
+    bool GenerateTranslation = false);
 
 public sealed record SubtitleCatDetail(
     string DetailUrl,
@@ -27,11 +28,12 @@ public sealed record SubtitleCatSubtitleId(
     string DetailUrl,
     string Language,
     bool IsOriginal,
-    bool ConvertTraditionalToSimplified = false)
+    bool ConvertTraditionalToSimplified = false,
+    bool GenerateTranslation = false)
 {
     public string Encode()
     {
-        var raw = $"{DetailUrl}\n{Language}\n{IsOriginal}\n{ConvertTraditionalToSimplified}";
+        var raw = $"{DetailUrl}\n{Language}\n{IsOriginal}\n{ConvertTraditionalToSimplified}\n{GenerateTranslation}";
         return Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(raw))
             .TrimEnd('=').Replace('+', '-').Replace('/', '_');
     }
@@ -50,17 +52,23 @@ public sealed record SubtitleCatSubtitleId(
 
         // The first three fields are the historical identifier shape. The fourth
         // field marks a derived traditional-to-simplified download.
-        if (parts.Length is < 3 or > 4 || !bool.TryParse(parts[2], out var original))
+        if (parts.Length is < 3 or > 5 || !bool.TryParse(parts[2], out var original))
         {
             throw new FormatException("SubtitleCat identifier has an invalid shape.");
         }
 
         var convert = false;
-        if (parts.Length == 4 && !bool.TryParse(parts[3], out convert))
+        if (parts.Length >= 4 && !bool.TryParse(parts[3], out convert))
         {
             throw new FormatException("SubtitleCat identifier has an invalid conversion flag.");
         }
 
-        return new SubtitleCatSubtitleId(parts[0], parts[1], original, convert);
+        var generate = false;
+        if (parts.Length == 5 && !bool.TryParse(parts[4], out generate))
+        {
+            throw new FormatException("SubtitleCat identifier has an invalid generation flag.");
+        }
+
+        return new SubtitleCatSubtitleId(parts[0], parts[1], original, convert, generate);
     }
 }

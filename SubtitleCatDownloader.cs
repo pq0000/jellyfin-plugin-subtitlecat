@@ -45,7 +45,10 @@ public sealed class SubtitleCatDownloader
             throw new InvalidDataException("SubtitleCat detail page could not be parsed.");
         }
 
-        var desired = Models.SubtitleCatDownloadSelection.Select(detail, subtitleId);
+        var desired = subtitleId.GenerateTranslation
+            ? detail.Downloads.FirstOrDefault(link => link.IsOriginal)
+              ?? throw new InvalidDataException("SubtitleCat detail page has no original subtitle to translate.")
+            : Models.SubtitleCatDownloadSelection.Select(detail, subtitleId);
 
         var target = SubtitleCatUriPolicy.RequireSameOrigin(origin, new Uri(desired.Url, UriKind.Absolute));
         var payload = await http.GetBytesAsync(target, configuration.MaxSubtitleBytes, cancellationToken).ConfigureAwait(false);
@@ -56,6 +59,11 @@ public sealed class SubtitleCatDownloader
         }
 
         var subtitleText = validation.Text;
+        if (subtitleId.GenerateTranslation)
+        {
+            subtitleText = await GoogleTranslator.TranslateSrtAsync(subtitleText, "zh-CN", cancellationToken)
+                .ConfigureAwait(false);
+        }
         if (subtitleId.ConvertTraditionalToSimplified)
         {
             subtitleText = TraditionalToSimplifiedConverter.Convert(subtitleText);
