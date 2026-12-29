@@ -1,3 +1,5 @@
+> **Status: no installable release.** The previously published releases (v1.0.0–v1.0.2) had a search-produces-no-output issue and have been withdrawn. Fixes for search logging, query normalization, and fallback search are in progress. The source code in this repository is retained; do not install from the catalog until a new release is published.
+
 # Jellyfin Plugin: SubtitleCat
 
 ## English
